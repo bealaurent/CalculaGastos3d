@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Precificador 3D</title>
+<meta name="claude:search" content="Calculadora em português para precificar peças impressas em impressora 3D FDM. Soma filamentos de várias cores, energia, depreciação, insumos, taxa de falha, margem e taxa de marketplace, mostra o preço sugerido e um gráfico em camadas, guarda padrões e histórico de orçamentos e copia o orçamento para WhatsApp. Parecida com uma planilha de custos de impressão 3D.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e9edf2;--sf:#fff;--sf2:#f3f6f9;--ink:#15202b;--mut:#5b6b7a;--ln:#d3dce5;--ac:#2f4bd8;--acx:#fff;--ok:#0f8a5f;--sh:0 1px 0 rgba(21,32,43,.06);
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--sf:#171e26;--sf2:#1d2630;--ink:#e8eef4;--mut:#93a3b3;--ln:#2b3745;--ac:#7c93ff;--acx:#0f141a;--ok:#4fd1a1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--sf:#171e26;--sf2:#1d2630;--ink:#e8eef4;--mut:#93a3b3;--ln:#2b3745;--ac:#7c93ff;--acx:#0f141a;--ok:#4fd1a1;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+h1,h2,.big{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:1.15fr .85fr;align-items:start}.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}body{padding-bottom:24px}#mini{display:none!important}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;box-shadow:var(--sh);margin-bottom:16px}
+.card:last-child{margin-bottom:0}
+h2{font-size:17px;font-weight:700;margin-bottom:12px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.row.r3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:480px){.row.r3{grid-template-columns:repeat(2,1fr)}}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+input[type=text]{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:9px 10px}
+input[type=text]:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input:disabled{opacity:.5}
+.fr{border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--sf2)}
+.fr .row{grid-template-columns:repeat(3,1fr)}
+.fr .nm{grid-column:1/-1}
+.fi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.fi b{color:var(--ink);font-weight:600}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button.l{border:0;background:none;color:var(--mut);padding:4px 6px;font-weight:500;text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:14px;color:var(--ink)}
+.chk input{width:18px;height:18px}
+.hint{font-size:12px;color:var(--mut);margin:8px 0 0}
+.lbl{color:var(--mut);font-size:13px}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:2px 0 4px}
+.sub{color:var(--mut);font-size:14px}
+.sub b{color:var(--ink)}
+.bar{display:flex;height:40px;border-radius:8px;overflow:hidden;position:relative;margin:16px 0 12px;background:var(--sf2)}
+.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px);pointer-events:none}
+.bar i{display:block;height:100%;transition:width .3s}
+.bk{display:grid;grid-template-columns:12px 1fr auto auto;gap:4px 10px;align-items:center;font-size:14px}
+.bk .sw{width:12px;height:12px;border-radius:3px}
+.bk .v{font-variant-numeric:tabular-nums;font-weight:600}
+.bk .pc{color:var(--mut);font-size:12px;min-width:38px;text-align:right}
+.tot{border-top:1px solid var(--ln);margin-top:10px;padding-top:10px}
+.hi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
+.hi:first-of-type{border-top:0}
+.hi div:first-child{min-width:0}
+.hi strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi span{font-size:12px;color:var(--mut)}
+#mini{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:baseline;z-index:5}
+#mini b{font:800 22px "Bricolage Grotesque",system-ui,sans-serif}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Precificador 3D</h1><p>Custo real e preço de venda de peças FDM</p></div>
+  <button id="theme" type="button" aria-label="Alternar tema claro e escuro">Tema</button>
+</header>
+<div class="grid">
+<main>
+  <section class="card">
+    <h2>Peça</h2>
+    <div class="row r3">
+      <label class="f" style="grid-column:span 2">Nome da peça<input type="text" id="nome" data-t placeholder="Ex.: Suporte de fone"></label>
+      <label class="f">Quantidade<input type="text" id="qtd" data-k inputmode="numeric"></label>
+      <label class="f" style="grid-column:1/-1">Cliente (opcional)<input type="text" id="cliente" data-t></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Filamentos</h2>
+    <div id="fils"></div>
+    <datalist id="cat"></datalist>
+    <button type="button" id="addf">Adicionar cor ou filamento</button>
+    <p class="hint">Ao digitar o nome de um filamento já salvo como padrão, preço e peso do rolo são preenchidos.</p>
+  </section>
+
+  <section class="card">
+    <h2>Energia elétrica</h2>
+    <div class="row r3">
+      <label class="f">Potência (W)<input type="text" id="watts" data-k inputmode="decimal"></label>
+      <label class="f">Horas<input type="text" id="h" data-k inputmode="numeric"></label>
+      <label class="f">Minutos<input type="text" id="m" data-k inputmode="numeric"></label>
+      <label class="f" style="grid-column:span 2">Tarifa (R$/kWh)<input type="text" id="tarifa" data-k inputmode="decimal"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="energiaManual"> Já sei o custo de energia</label>
+    <label class="f">Custo de energia (R$)<input type="text" id="energiaValor" data-k inputmode="decimal"></label>
+  </section>
+
+  <section class="card">
+    <h2>Custos adicionais e margem</h2>
+    <div class="row">
+      <label class="f">Depreciação (R$/hora)<input type="text" id="deprec" data-k inputmode="decimal"></label>
+      <label class="f">Insumos e acabamento (R$)<input type="text" id="insumos" data-k inputmode="decimal"></label>
+      <label class="f">Taxa de falha (%)<input type="text" id="falha" data-k inputmode="decimal"></label>
+      <label class="f">Margem de lucro (%)<input type="text" id="margem" data-k inputmode="decimal"></label>
+      <label class="f">Taxa do marketplace (%)<input type="text" id="mkt" data-k inputmode="decimal"></label>
+    </div>
+    <p class="hint">A falha é calculada sobre o custo base. A margem incide sobre o custo com falha. A taxa do marketplace é descontada do preço final.</p>
+    <div class="acts">
+      <button type="button" class="p" id="saveDef">Salvar como padrão</button>
+      <button type="button" id="novo">Novo orçamento</button>
+    </div>
+  </section>
+</main>
+
+<aside class="side">
+  <section class="card">
+    <div class="lbl">Preço sugerido por peça</div>
+    <div class="big" id="unit">R$ 0,00</div>
+    <div class="sub" id="lote"></div>
+    <div class="bar" id="bar" role="img" aria-label="Composição do preço"></div>
+    <div class="bk" id="bk"></div>
+    <div class="tot sub" id="resumo"></div>
+    <div class="acts">
+      <button type="button" class="p" id="copy">Copiar orçamento</button>
+      <button type="button" id="saveHist">Salvar no histórico</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Histórico</h2>
+    <div id="hist"></div>
+  </section>
+</aside>
+</div>
+</div>
+<div id="mini"><span class="lbl">Preço por peça</span><b id="miniv">R$ 0,00</b></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var brl=function(n){return (isFinite(n)?n:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var pct=function(n){return (isFinite(n)?n:0).toLocaleString('pt-BR',{maximumFractionDigits:0})+'%'};
+function num(v){v=String(v==null?'':v).trim();if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');var x=parseFloat(v);return isFinite(x)&&x>0?x:0}
+var fmt=function(n){return String(n).replace('.',',')};
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},1800)}
+
+var DEF={watts:200,tarifa:0.85,deprec:1.5,insumos:3,falha:10,margem:100,mkt:0,fil:[{n:'PLA Preto',p:100,w:1000}]};
+var defs=Object.assign({},DEF,ld('p3d_def',{}));
+if(!defs.fil||!defs.fil.length)defs.fil=DEF.fil;
+var hist=ld('p3d_hist',[]);
+var S;
+
+function newState(){
+  var f=defs.fil[0];
+  return {nome:'',cliente:'',qtd:1,h:0,m:0,watts:defs.watts,tarifa:defs.tarifa,energiaManual:false,energiaValor:0,
+    deprec:defs.deprec,insumos:defs.insumos,falha:defs.falha,margem:defs.margem,mkt:defs.mkt,
+    fil:[{n:f.n,p:f.p,w:f.w||1000,g:0}]};
+}
+
+function fillCat(){$('#cat').innerHTML=defs.fil.map(function(f){return '<option value="'+esc(f.n)+'">'}).join('')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function fill(){
+  document.querySelectorAll('[data-k]').forEach(function(el){el.value=fmt(S[el.id])});
+  document.querySelectorAll('[data-t]').forEach(function(el){el.value=S[el.id]});
+  $('#energiaManual').checked=S.energiaManual;
+  renderFils();calc();
+}
+
+function renderFils(){
+  $('#fils').innerHTML=S.fil.map(function(f,i){
+    return '<div class="fr" data-i="'+i+'"><div class="row">'+
+    '<label class="f nm">Nome ou cor<input type="text" data-f="n" list="cat" value="'+esc(f.n)+'" placeholder="Ex.: PETG Azul"></label>'+
+    '<label class="f">Preço do rolo (R$)<input type="text" data-f="p" inputmode="decimal" value="'+fmt(f.p)+'"></label>'+
+    '<label class="f">Peso do rolo (g)<input type="text" data-f="w" inputmode="decimal" value="'+fmt(f.w)+'"></label>'+
+    '<label class="f">Usado na peça (g)<input type="text" data-f="g" inputmode="decimal" value="'+fmt(f.g)+'"></label></div>'+
+    '<div class="fi"><span class="cpg"></span><span class="fs"></span>'+(S.fil.length>1?'<button type="button" class="l" data-rm="'+i+'">Remover</button>':'')+'</div></div>';
+  }).join('');
+}
+
+var cur=null;
+function calc(){
+  var rows=S.fil.map(function(f){var cpg=f.w>0?f.p/f.w:0;return {n:f.n||'Filamento',cpg:cpg,c:cpg*f.g}});
+  var filT=rows.reduce(function(a,r){return a+r.c},0);
+  var hrs=S.h+S.m/60;
+  var en=S.energiaManual?S.energiaValor:(S.watts/1000)*hrs*S.tarifa;
+  var dep=S.deprec*hrs, ins=S.insumos;
+  var base=filT+en+dep+ins, fal=base*S.falha/100, custo=base+fal, luc=custo*S.margem/100, pre=custo+luc;
+  var mk=Math.min(S.mkt,95), preco=mk>0?pre/(1-mk/100):pre, taxa=preco-pre;
+  var q=Math.max(S.qtd,1);
+  cur={rows:rows,filT:filT,en:en,dep:dep,ins:ins,fal:fal,custo:custo,luc:luc,taxa:taxa,unit:preco,lote:preco*q,q:q,hrs:hrs};
+
+  document.querySelectorAll('.fr').forEach(function(el,i){
+    el.querySelector('.cpg').textContent=brl(rows[i].cpg)+' por grama';
+    el.querySelector('.fs').innerHTML='Custo: <b>'+brl(rows[i].c)+'</b>';
+  });
+  $('#energiaValor').disabled=!S.energiaManual;
+  ['watts','h','m','tarifa'].forEach(function(k){$('#'+k).disabled=S.energiaManual});
+
+  var segs=rows.map(function(r){return {n:r.n,v:r.c}}).concat([
+    {n:'Energia',v:en},{n:'Depreciação',v:dep},{n:'Insumos e acabamento',v:ins},{n:'Falha e perda',v:fal},{n:'Margem de lucro',v:luc},{n:'Taxa do marketplace',v:taxa}]);
+  var col=function(i){return 'hsl('+((i*53+210)%360)+' 62% 52%)'};
+  $('#bar').innerHTML=segs.map(function(s,i){return s.v>0?'<i style="width:'+(preco>0?s.v/preco*100:0)+'%;background:'+col(i)+'" title="'+esc(s.n)+'"></i>':''}).join('');
+  $('#bk').innerHTML=segs.map(function(s,i){return '<span class="sw" style="background:'+col(i)+'"></span><span>'+esc(s.n)+'</span><span class="v">'+brl(s.v)+'</span><span class="pc">'+pct(preco>0?s.v/preco*100:0)+'</span>'}).join('');
+  $('#unit').textContent=brl(preco);$('#miniv').textContent=brl(preco);
+  $('#lote').innerHTML=q>1?'Lote de '+q+' peças: <b>'+brl(cur.lote)+'</b>':'';
+  $('#resumo').innerHTML='Custo de produção: <b>'+brl(custo)+'</b> por peça<br>Lucro líquido: <b>'+brl(luc)+'</b> por peça'+(q>1?' ('+brl(luc*q)+' no lote)':'');
+}
+
+function zap(){
+  var L=[];
+  L.push('*Orçamento'+(S.nome?' - '+S.nome:'')+'*');
+  if(S.cliente)L.push('Cliente: '+S.cliente);
+  var mats=S.fil.filter(function(f){return f.g>0}).map(function(f){return f.n||'Filamento'});
+  if(mats.length)L.push('Material: '+mats.join(', '));
+  if(cur.hrs>0){var hh=Math.floor(cur.hrs),mm=Math.round((cur.hrs-hh)*60);L.push('Tempo de impressão: '+hh+'h'+(mm?String(mm).padStart(2,'0'):'')+(mm?'min':''))}
+  L.push('');
+  L.push('Quantidade: '+cur.q);
+  L.push('Valor unitário: '+brl(cur.unit));
+  if(cur.q>1)L.push('*Total: '+brl(cur.lote)+'*');
+  else L.push('*Total: '+brl(cur.unit)+'*');
+  L.push('');L.push('Orçamento válido por 7 dias.');
+  return L.join('\n');
+}
+
+function copyText(t){
+  function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Orçamento copiado':'Não foi possível copiar')}
+  try{navigator.clipboard.writeText(t).then(function(){toast('Orçamento copiado')},fb)}catch(e){fb()}
+}
+
+function renderHist(){
+  $('#hist').innerHTML=hist.length?hist.map(function(h){
+    return '<div class="hi"><div><strong>'+esc(h.nome||'Sem nome')+'</strong><span>'+esc(h.data)+' · '+brl(h.unit)+' por peça'+(h.q>1?' · lote '+brl(h.lote):'')+'</span></div>'+
+    '<div style="white-space:nowrap"><button type="button" data-ld="'+h.id+'">Carregar</button> <button type="button" class="l" data-del="'+h.id+'">Excluir</button></div></div>';
+  }).join(''):'<p class="hint" style="margin:0">Nenhum orçamento salvo ainda. Use Salvar no histórico para guardar este.</p>';
+}
+
+/* eventos */
+document.querySelectorAll('[data-k]').forEach(function(el){el.addEventListener('input',function(){S[el.id]=num(el.value);calc()})});
+document.querySelectorAll('[data-t]').forEach(function(el){el.addEventListener('input',function(){S[el.id]=el.value})});
+$('#energiaManual').addEventListener('change',function(e){S.energiaManual=e.target.checked;calc()});
+
+var fils=$('#fils');
+fils.addEventListener('input',function(e){
+  var t=e.target,f=t.dataset.f;if(!f)return;
+  var i=+t.closest('.fr').dataset.i;
+  S.fil[i][f]=f==='n'?t.value:num(t.value);calc();
+});
+fils.addEventListener('change',function(e){
+  var t=e.target;if(t.dataset.f!=='n')return;
+  var i=+t.closest('.fr').dataset.i,nm=t.value.trim().toLowerCase();
+  var hit=defs.fil.filter(function(f){return f.n.toLowerCase()===nm})[0];
+  if(hit){S.fil[i].p=hit.p;S.fil[i].w=hit.w;renderFils();calc()}
+});
+fils.addEventListener('click',function(e){
+  var r=e.target.getAttribute('data-rm');
+  if(r!==null){S.fil.splice(+r,1);renderFils();calc()}
+});
+$('#addf').addEventListener('click',function(){S.fil.push({n:'',p:0,w:1000,g:0});renderFils();calc();var ins=fils.querySelectorAll('.fr');ins[ins.length-1].querySelector('input').focus()});
+
+$('#saveDef').addEventListener('click',function(){
+  ['watts','tarifa','deprec','insumos','falha','margem','mkt'].forEach(function(k){defs[k]=S[k]});
+  S.fil.forEach(function(f){
+    if(!f.n)return;
+    var hit=defs.fil.filter(function(d){return d.n.toLowerCase()===f.n.toLowerCase()})[0];
+    if(hit){hit.p=f.p;hit.w=f.w}else defs.fil.push({n:f.n,p:f.p,w:f.w});
+  });
+  fillCat();
+  toast(sv('p3d_def',defs)?'Padrões salvos neste navegador':'Não foi possível salvar neste navegador');
+});
+$('#novo').addEventListener('click',function(){S=newState();fill();toast('Novo orçamento')});
+$('#copy').addEventListener('click',function(){copyText(zap())});
+$('#saveHist').addEventListener('click',function(){
+  var d=new Date();
+  hist.unshift({id:String(Date.now()),data:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    nome:S.nome,unit:cur.unit,lote:cur.lote,q:cur.q,s:JSON.parse(JSON.stringify(S))});
+  hist=hist.slice(0,50);
+  toast(sv('p3d_hist',hist)?'Salvo no histórico':'Não foi possível salvar neste navegador');renderHist();
+});
+$('#hist').addEventListener('click',function(e){
+  var l=e.target.getAttribute('data-ld'),d=e.target.getAttribute('data-del');
+  if(l){var h=hist.filter(function(x){return x.id===l})[0];if(h){S=Object.assign(newState(),JSON.parse(JSON.stringify(h.s)));fill();toast('Orçamento carregado');window.scrollTo({top:0,behavior:'smooth'})}}
+  if(d){hist=hist.filter(function(x){return x.id!==d});sv('p3d_hist',hist);renderHist()}
+});
+$('#theme').addEventListener('click',function(){
+  var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('p3d_theme',r.dataset.theme)}catch(e){}
+});
+try{var th=localStorage.getItem('p3d_theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+S=newState();fillCat();fill();renderHist();
+})();
+</script>
+</body>
+</html>
